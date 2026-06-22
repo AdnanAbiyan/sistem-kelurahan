@@ -4,7 +4,7 @@
 <div class="card p-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3>Daftar Pengajuan Surat Kelurahan</h3>
-        
+
         <!-- BUTTON TAMBAH: Mengarah ke rute surat.create -->
         <a href="{{ route('surat.create') }}" class="btn btn-primary btn-sm">
             <i class="fas fa-plus-circle-notch mr-1"></i> Tambah Pengajuan Surat
@@ -31,6 +31,7 @@
                     <th>Nama Pemohon</th>
                     <th>NIK Pemohon</th>
                     <th>Tanggal Ajuan</th>
+                    <th>Berkas Pendukung</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
@@ -43,8 +44,32 @@
                     <td><strong>{{ $s->penduduk->nama }}</strong></td>
                     <td>{{ $s->penduduk->nik }}</td>
                     <td>{{ \Carbon\Carbon::parse($s->tanggal_ajuan)->format('d-m-Y') }}</td>
+                    <td>
+                        @if($s->berkas_pendukung)
+                        @php
+                            $ext = strtolower(pathinfo($s->berkas_pendukung, PATHINFO_EXTENSION));
+                        @endphp
 
-                    <<td>
+                        @if(in_array($ext, ['jpg', 'png']))
+                            <a href="{{ asset('storage/' . $s->berkas_pendukung) }}" target="_blank">
+                                <img
+                                    src="{{ asset('storage/' . $s->berkas_pendukung) }}"
+                                    alt="Berkas Pendukung"
+                                    class="rounded shadow-sm border"
+                                    style="width: 58px; height: 58px; object-fit: cover;">
+                            </a>
+                        @elseif($ext === 'pdf')
+                            <a href="{{ asset('storage/' . $s->berkas_pendukung) }}" target="_blank" class="btn btn-outline-danger btn-sm">
+                                Lihat PDF
+                            </a>
+                        @else
+                            <span class="badge bg-secondary">File tersedia</span>
+                        @endif
+                    @else
+                        <span class="badge bg-warning text-dark">Belum ada berkas</span>
+                    @endif
+                    </td>
+                    <td>
                         <div class="btn-group" role="group">
                             <!-- Tombol Menuju Halaman Edit -->
                             <a href="{{ route('surat.edit', $s->id) }}" class="btn btn-warning btn-sm">
@@ -58,10 +83,10 @@
                                 <button type="submit" class="btn btn-danger btn-sm">
                                     <i class="fas fa-trash"></i> Hapus
                                 </button>
+                                <a href="{{ route('surat.cetak', $s->id) }}" class="btn btn-primary btn-sm" target="_blank">Cetak PDF</a>
                             </form>
                         </div>
-
-                    </td>>
+                    </td>
                 </tr>
                 @empty
                 <tr>
